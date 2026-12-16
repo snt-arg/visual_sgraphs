@@ -28,6 +28,6 @@
       }
     }
   },
-  "workspaceFolder": "/home/${env.USERNAME}/ros2_ws",
+  "workspaceFolder": "/home/${env.USERNAME}/workspace",
   "dockerComposeFile": "../docker/docker-compose.yml"
 }

@@ -30,7 +30,7 @@ sudo systemctl restart docker
 You can build the Docker image using the command `docker compose build`. Otherwise, and if you want to manually build the Docker image, run the following command within this directory:
 
 ```bash
-docker build --ssh default -t vsgraphs -f Noetic.Dockerfile .
+docker build --ssh default -t vsgraphs_ros2 -f Jazzy.Dockerfile .
 ```
 
 > 🛎️ Tip: Please note that your Github authentication keys might be named differently depending on the encryption algorithm. If above does not work, try replacing `id_rsa` with `id_ed25519`, in the above command.

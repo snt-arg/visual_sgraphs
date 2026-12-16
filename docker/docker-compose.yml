@@ -19,6 +19,9 @@ services:
       NVIDIA_DRIVER_CAPABILITIES: all
       TERM: $TERM
       SHELL: $SHELL
+      # Build limits
+      MAKEFLAGS: "-j8"
+      COLCON_DEFAULTS_FILE: /home/$USERNAME/.colcon-defaults.yaml
     runtime: nvidia
     privileged: true
     restart: always
@@ -36,19 +39,21 @@ services:
       - ~/.tmux.conf:/home/$USERNAME/.tmux.conf:ro
       # Git
       - ~/.gitconfig:/home/$USERNAME/.gitconfig_local
+      # Colcon defaults (parallel workers)
+      - ./colcon-defaults.yaml:/home/$USERNAME/.colcon-defaults.yaml:ro
       # Dev
       - /dev:/dev:rw
       # persistent bash history and config from local to container
       # - ~/.bash_history:/root/.bash_history
       # - container_home_cache:/root/.cache  # Optional: persist cache
-      # Working Directory - vS-Graphs (** MODIFY **)
-      - "/home/$USERNAME/[PATH]/src/visual_sgraphs:/home/$USERNAME/workspace/src/visual_sgraphs:rw"
-      # Working Directory - Scene Segmenter (** MODIFY **)
-      - "/home/$USERNAME/[PATH]/src/scene_segment_ros:/home/$USERNAME/workspace/src/scene_segment_ros:rw"
-      # Working Directory - Situational Graphs Messages (** MODIFY **)
-      - "/home/$USERNAME/[PATH]/src/situational_graphs_msgs:/home/$USERNAME/workspace/src/situational_graphs_msgs:rw"
-      # Data Directory (** MODIFY **)
-      - "/media/$USERNAME/AT_SSD/Datasets:/home/$USERNAME/datasets:rw"
+      # Working Directory - vS-Graphs
+      - "/home/$USERNAME/passage/src/visual_sgraphs:/home/$USERNAME/workspace/src/visual_sgraphs:rw"
+      # Working Directory - Scene Segmenter
+      - "/home/$USERNAME/passage/src/scene_segment_ros:/home/$USERNAME/workspace/src/scene_segment_ros:rw"
+      # Working Directory - Situational Graphs Messages
+      - "/home/$USERNAME/passage/src/situational_graphs_msgs:/home/$USERNAME/workspace/src/situational_graphs_msgs:rw"
+      # Data Directory
+      - "/home/$USERNAME/passage/datasets:/home/$USERNAME/datasets:rw"
     network_mode: "host"
     command:
       tail -f /dev/null
@@ -57,13 +62,13 @@ services:
       - volume-init
   volume-init:
     image: busybox
-    command: ["chown", "-R", "1000:1000", "/workspace/src/visual_sgraphs"]
+    command: ["chown", "-R", "1000:1000", "/home/$USERNAME/workspace/src/visual_sgraphs"]
     volumes:
-      # Working Directory - vS-Graphs (** MODIFY **)
-      - "/home/$USERNAME/[PATH]/src/visual_sgraphs:/home/$USERNAME/workspace/src/visual_sgraphs:rw"
-      # Working Directory - Scene Segmenter (** MODIFY **)
-      - "/home/$USERNAME/[PATH]/src/scene_segment_ros:/home/$USERNAME/workspace/src/scene_segment_ros:rw"
-      # Working Directory - Situational Graphs Messages (** MODIFY **)
-      - "/home/$USERNAME/[PATH]/src/situational_graphs_msgs:/home/$USERNAME/workspace/src/situational_graphs_msgs:rw"
+      # Working Directory - vS-Graphs
+      - "/home/$USERNAME/passage/src/visual_sgraphs:/home/$USERNAME/workspace/src/visual_sgraphs:rw"
+      # Working Directory - Scene Segmenter
+      - "/home/$USERNAME/passage/src/scene_segment_ros:/home/$USERNAME/workspace/src/scene_segment_ros:rw"
+      # Working Directory - Situational Graphs Messages
+      - "/home/$USERNAME/passage/src/situational_graphs_msgs:/home/$USERNAME/workspace/src/situational_graphs_msgs:rw"
     entrypoint: ""
     restart: "no"
