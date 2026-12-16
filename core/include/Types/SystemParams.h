@@ -149,6 +149,32 @@ namespace ORB_SLAM3
             bool enable_passage_detection = true;
             float passage_centroid_distance_thresh = 1.0f;
 
+            float min_door_width = 0.6f;
+            float min_door_height = 1.6f;
+            float max_door_floor_gap = 0.3f;
+            float max_wall_door_angle = 10.0f;
+            int min_door_observations = 3;
+            float max_passage_door_distance = 0.5f;
+            float passage_extent_percentile = 0.02f;
+
+            float passage_side_margin = 0.2f;
+            float max_passage_kf_step = 1.5f;
+            float max_crossing_angle = 60.0f;
+
+            float passage_gap_clearance = 0.25f;
+            float passage_gap_resolution = 0.05f;
+            float passage_gap_min_height = 0.3f;
+            float passage_gap_max_height = 1.8f;
+            float passage_gap_occupancy_ratio = 0.2f;
+
+            float max_passage_width = 2.5f;
+            float default_passage_width = 1.0f;
+            float default_passage_height = 2.0f;
+
+            int min_passage_evidences = 3;
+            int min_passage_crossings = 2;
+            int max_passage_failures = 3;
+
             struct pointcloud
             {
                 Downsample downsample;

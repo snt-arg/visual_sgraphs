@@ -86,16 +86,22 @@ namespace ORB_SLAM3
         static Marker *createMapMarker(Atlas *mpAtlas, KeyFrame *pKF, const Marker *visitedMarker);
 
         /**
-         * @brief Creates a new passage object to be added to the map
+         * @brief Creates a new passage candidate (not yet added to the map)
          * @param mpAtlas the current map in Atlas
-         * @param doorPlane the plane representing the door
-         * @param wallPlane the plane representing the wall connected to the door
+         * @param doorPlane the plane representing the door (nullptr if no door is associated)
+         * @param wallPlane the plane representing the wall containing the passage
          * @param isOpenPassage whether the passage is open or closed (default: false, meaning closed passage)
-         * @param passageCentroid the centroid of the passage if it is an open passage (default: zero vector)
          */
-        static void createMapPassage(ORB_SLAM3::Atlas *mpAtlas, ORB_SLAM3::Plane *doorPlane,
-                                     ORB_SLAM3::Plane *wallPlane, bool isOpenPassage = false,
-                                     Eigen::Vector3f passageCentroid = Eigen::Vector3f::Zero());
+        static ORB_SLAM3::Passage *createPassageCandidate(ORB_SLAM3::Atlas *mpAtlas, ORB_SLAM3::Plane *doorPlane,
+                                                          ORB_SLAM3::Plane *wallPlane, bool isOpenPassage = false);
+
+        /**
+         * @brief Adds a confirmed passage candidate to the map
+         * @param mpAtlas the current map in Atlas
+         * @param passage the passage candidate (with its geometry already computed)
+         * @param passageId the identifier assigned to the passage
+         */
+        static void createMapPassage(ORB_SLAM3::Atlas *mpAtlas, ORB_SLAM3::Passage *passage, const int passageId);
 
         /**
          * @brief Creates a blank room object (undefined variant) to be added to the map

@@ -162,6 +162,22 @@ namespace ORB_SLAM3
         static std::pair<double, double> computePlaneWidthHeight(pcl::PointCloud<pcl::PointXYZRGBA>::Ptr cloud);
 
         /**
+         * @brief Computes the given percentile of a set of values (robust alternative to min/max)
+         * @param values the input values
+         * @param percentile the percentile in the range [0, 1]
+         */
+        static double computePercentile(std::vector<double> values, const double percentile);
+
+        /**
+         * @brief Removes the vertical tilt of a plane, so that it becomes perpendicular to the ground
+         * @param plane the plane equation
+         * @param upAxis the upward direction (normal of the ground plane)
+         * @param point a point the aligned plane should pass through
+         */
+        static Eigen::Vector4d alignPlaneToVertical(const Eigen::Vector4d &plane, const Eigen::Vector3d &upAxis,
+                                                    const Eigen::Vector3d &point);
+
+        /**
          * @brief Performs PCL ransac to get the plane equations from the a given point cloud
          *
          * @param cloud the input point cloud

@@ -290,6 +290,34 @@ namespace ORB_SLAM3
         return std::make_pair(width, height);
     }
 
+    double Utils::computePercentile(std::vector<double> values, const double percentile)
+    {
+        if (values.empty())
+            return 0.0;
+
+        // Find the element corresponding to the percentile without fully sorting the values
+        const double clampedPercentile = std::clamp(percentile, 0.0, 1.0);
+        const size_t idx = static_cast<size_t>(clampedPercentile * (values.size() - 1));
+        std::nth_element(values.begin(), values.begin() + idx, values.end());
+        return values[idx];
+    }
+
+    Eigen::Vector4d Utils::alignPlaneToVertical(const Eigen::Vector4d &plane, const Eigen::Vector3d &upAxis,
+                                                const Eigen::Vector3d &point)
+    {
+        // Remove the vertical component of the normal
+        Eigen::Vector3d normal = plane.head<3>() - plane.head<3>().dot(upAxis) * upAxis;
+        if (normal.norm() < 1e-6)
+            return plane;
+        normal.normalize();
+
+        // Recompute the offset so that the plane still passes through the given point
+        Eigen::Vector4d alignedPlane;
+        alignedPlane.head<3>() = normal;
+        alignedPlane(3) = -normal.dot(point);
+        return alignedPlane;
+    }
+
     template <typename PointT, template <typename> class SegmentationType>
     std::vector<std::pair<typename pcl::PointCloud<PointT>::Ptr, Eigen::Vector4d>> Utils::ransacPlaneFitting(
         typename pcl::PointCloud<PointT>::Ptr &cloud)

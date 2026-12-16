@@ -741,14 +741,18 @@ void publishFiducialMarkers(std::vector<ORB_SLAM3::Marker *> markers, rclcpp::Ti
 
 void publishPassages(std::vector<ORB_SLAM3::Passage *> passages, rclcpp::Time msgTime)
 {
-    // If there are no passages, return
-    int numPassages = passages.size();
-    if (numPassages == 0)
-        return;
-
     // Variables
+    int numPassages = passages.size();
     visualization_msgs::msg::MarkerArray passageArray;
-    passageArray.markers.resize(numPassages);
+    passageArray.markers.reserve(numPassages + 1);
+
+    // Clear the previous markers, so that removed passages are not shown anymore
+    visualization_msgs::msg::Marker clearMarker;
+    clearMarker.ns = "passage";
+    clearMarker.header.stamp = msgTime;
+    clearMarker.header.frame_id = frameBC;
+    clearMarker.action = visualization_msgs::msg::Marker::DELETEALL;
+    passageArray.markers.push_back(clearMarker);
 
     for (int idx = 0; idx < numPassages; idx++)
     {
@@ -761,17 +765,31 @@ void publishPassages(std::vector<ORB_SLAM3::Passage *> passages, rclcpp::Time ms
         double height = passages[idx]->getHeight();
         bool isPassable = passages[idx]->isPassable();
         Eigen::Vector3f centroid = passages[idx]->getCentroid();
+        Eigen::Vector3d upAxis = passages[idx]->getVerticalAxis();
         Eigen::Vector3d normal = passages[idx]->getGlobalEquation().normal().normalized();
         bool isDoorway = passages[idx]->getPassageType() == ORB_SLAM3::Passage::passageVariant::DOORWAY;
 
-        // Orientation of the passage marker
-        if (normal.dot(z_axis) < 0)
-            normal = -normal;
-        Eigen::Quaterniond quat = Eigen::Quaterniond::FromTwoVectors(z_axis, normal);
+        // Orientation of the passage marker: x along the width, y along the height (upwards), z along the normal
+        Eigen::Quaterniond quat;
+        if (upAxis.norm() > 0.5 && std::abs(upAxis.normalized().dot(normal)) < 0.99)
+        {
+            Eigen::Matrix3d rotation;
+            Eigen::Vector3d yAxis = (upAxis - upAxis.dot(normal) * normal).normalized();
+            rotation.col(0) = yAxis.cross(normal);
+            rotation.col(1) = yAxis;
+            rotation.col(2) = normal;
+            quat = Eigen::Quaterniond(rotation);
+        }
+        else
+        {
+            if (normal.dot(z_axis) < 0)
+                normal = -normal;
+            quat = Eigen::Quaterniond::FromTwoVectors(z_axis, normal);
+        }
         quat.normalize();
 
         // Passage values
-        passage.id = idx;
+        passage.id = passages[idx]->getId();
         passage.color.a = 0.5;
         passage.ns = "passage";
         passage.action = passage.ADD;

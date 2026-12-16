@@ -104,6 +104,16 @@ namespace ORB_SLAM3
         return planeCloud;
     }
 
+    pcl::PointCloud<pcl::PointXYZRGBA>::Ptr Plane::getMapCloudsCopy()
+    {
+        unique_lock<mutex> lock(mMutexFeatures);
+
+        // copy the plane cloud, so that it can be processed while new observations are added
+        pcl::PointCloud<pcl::PointXYZRGBA>::Ptr cloudCopy(new pcl::PointCloud<pcl::PointXYZRGBA>);
+        pcl::copyPointCloud(*planeCloud, *cloudCopy);
+        return cloudCopy;
+    }
+
     void Plane::setMapClouds(pcl::PointCloud<pcl::PointXYZRGBA>::Ptr value)
     {
         unique_lock<mutex> lock(mMutexFeatures);
@@ -279,6 +289,12 @@ namespace ORB_SLAM3
     {
         unique_lock<mutex> lock(mMutexFeatures);
         return observations;
+    }
+
+    int Plane::getNumObservations() const
+    {
+        unique_lock<mutex> lock(mMutexFeatures);
+        return observations.size();
     }
 
     void Plane::addObservation(KeyFrame *pKF, Plane::Observation obs)

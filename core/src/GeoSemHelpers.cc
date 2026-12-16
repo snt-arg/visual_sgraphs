@@ -218,70 +218,46 @@ namespace ORB_SLAM3
         return newMapMarker;
     }
 
-    void GeoSemHelpers::createMapPassage(ORB_SLAM3::Atlas *mpAtlas, ORB_SLAM3::Plane *doorPlane,
-                                         ORB_SLAM3::Plane *wallPlane, bool isOpenPassage,
-                                         Eigen::Vector3f passageCentroid)
+    ORB_SLAM3::Passage *GeoSemHelpers::createPassageCandidate(ORB_SLAM3::Atlas *mpAtlas, ORB_SLAM3::Plane *doorPlane,
+                                                              ORB_SLAM3::Plane *wallPlane, bool isOpenPassage)
     {
         // Variables
-        double width, height;
-        std::pair<double, double> widthHeight;
-        ORB_SLAM3::Passage *newMapPassage = new ORB_SLAM3::Passage();
-        std::vector<ORB_SLAM3::Passage *> allPassages = mpAtlas->GetAllPassages();
+        ORB_SLAM3::Passage *newPassage = new ORB_SLAM3::Passage();
 
-        // Get default width and height values
-        width = SystemParams::GetParams()->sem_seg.max_door_width;
-        height = SystemParams::GetParams()->sem_seg.max_door_height;
+        // Fill the passage entity (the geometry is computed by the SemanticsManager)
+        newPassage->setPassable(isOpenPassage);
+        newPassage->addAssociateWall(wallPlane);
+        newPassage->setMap(mpAtlas->GetCurrentMap());
 
-        // If a door exists, compute the dimensions based on the door plane point cloud
+        // If an associated door exists, the passage is a doorway
         if (doorPlane != nullptr)
         {
-            widthHeight = Utils::computePlaneWidthHeight(doorPlane->getMapClouds());
-            width = widthHeight.first;
-            height = widthHeight.second;
-        }
-
-        newMapPassage->setWidth(width);
-        newMapPassage->setHeight(height);
-        newMapPassage->setId(allPassages.size());
-        newMapPassage->setPassable(isOpenPassage);
-        newMapPassage->addAssociateWall(wallPlane);
-        newMapPassage->setMap(mpAtlas->GetCurrentMap());
-
-        // If an associated door exists, use its plane equation
-        if (doorPlane != nullptr)
-        {
-            newMapPassage->setAssociateDoor(doorPlane);
-            newMapPassage->setCentroid(doorPlane->getCentroid());
-            newMapPassage->setGlobalEquation(doorPlane->getGlobalEquation());
-            newMapPassage->setPassageType(ORB_SLAM3::Passage::passageVariant::DOORWAY);
+            newPassage->setAssociateDoor(doorPlane);
+            newPassage->setPassageType(ORB_SLAM3::Passage::passageVariant::DOORWAY);
         }
         else
-        {
-            newMapPassage->setCentroid(passageCentroid);
-            newMapPassage->setGlobalEquation(wallPlane->getGlobalEquation());
-            newMapPassage->setPassageType(ORB_SLAM3::Passage::passageVariant::UNDEFINED);
-        }
+            newPassage->setPassageType(ORB_SLAM3::Passage::passageVariant::UNDEFINED);
 
-        // Duplicate check
-        for (const auto &existingPassage : allPassages)
-        {
-            // Check based on the thresholded distance between the centroids of the passages
-            double distance = (newMapPassage->getCentroid() - existingPassage->getCentroid()).norm();
-            if (distance < SystemParams::GetParams()->sem_seg.passage_centroid_distance_thresh)
-                return;
-        }
+        return newPassage;
+    }
 
-        // Otherwise, add the new passage to the map
+    void GeoSemHelpers::createMapPassage(ORB_SLAM3::Atlas *mpAtlas, ORB_SLAM3::Passage *passage, const int passageId)
+    {
+        passage->setId(passageId);
+
+        // Add the confirmed passage to the map
         std::ostringstream oss;
-        std::string doorStatus = isOpenPassage ? "open" : "blocked";
-        oss << doorStatus << ", "
+        std::string doorStatus = passage->isPassable() ? "open" : "blocked";
+        std::string passageType = passage->getPassageType() == ORB_SLAM3::Passage::passageVariant::DOORWAY ? "doorway" : "unknown";
+        oss << doorStatus << " " << passageType << ", "
             << std::fixed << std::setprecision(2)
-            << width << "x" << height << "m";
+            << passage->getWidth() << "x" << passage->getHeight() << "m, "
+            << passage->getNumEvidences() << " evidences";
         std::string info = oss.str();
-        std::cout << "[GeoSemHelper] Creating Passage#" << newMapPassage->getId() << " ("
+        std::cout << "[GeoSemHelper] Creating Passage#" << passage->getId() << " ("
                   << info << ") ..." << std::endl;
 
-        mpAtlas->AddMapPassage(newMapPassage);
+        mpAtlas->AddMapPassage(passage);
     }
 
     ORB_SLAM3::Room *GeoSemHelpers::createBlankRoomCandidate(ORB_SLAM3::Atlas *mpAtlas,

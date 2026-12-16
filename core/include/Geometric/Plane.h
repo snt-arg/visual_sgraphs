@@ -110,8 +110,10 @@ namespace ORB_SLAM3
         void addObservation(KeyFrame *pKF, Observation obs);
         void eraseObservation(KeyFrame *pKF);
         const std::map<KeyFrame *, Observation> &getObservations() const;
+        int getNumObservations() const;
 
         pcl::PointCloud<pcl::PointXYZRGBA>::Ptr getMapClouds();
+        pcl::PointCloud<pcl::PointXYZRGBA>::Ptr getMapCloudsCopy();
         void setMapClouds(pcl::PointCloud<pcl::PointXYZRGBA>::Ptr value);
         void replaceMapClouds(pcl::PointCloud<pcl::PointXYZRGBA>::Ptr value);
         bool isPointinPlaneCloud(const Eigen::Vector3d &point);

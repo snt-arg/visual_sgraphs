@@ -117,19 +117,56 @@ sem_seg:
   max_tilt_ground: 0.2
 
   # ------------------ Door/Passage Parameters ------------------
-  enable_passage_detection: false
-  # Maximum wall to door distance for a door to be associated with a wall (in meters)
-  max_wall_door_distance: 0.5
-  # Maximum door width for a door to be valid (in meters)
+  enable_passage_detection: true
+  # Maximum distance of a door (or a wall point) from a wall plane to be considered part of that wall (in meters)
+  max_wall_door_distance: 0.15
+  # Maximum angle between the door and wall normals for a closed door to be associated with a wall (in degrees)
+  max_wall_door_angle: 10.0
+  # Valid door dimensions (in meters) - typical single doors are 0.7-1.0m wide and 2.0-2.1m tall
+  min_door_width: 0.6
   max_door_width: 1.25
-  # Maximum door height for a door to be valid (in meters)
-  max_door_height: 2.0
-  # Maximum Keyframe to passage distance for checking passing through a passage (in meters)
-  max_kf_passage_distance: 0.5
-  # The size of the KeyFrame window to check for passing through a passage (in number of KeyFrames)
+  min_door_height: 1.6
+  max_door_height: 2.4
+  # Maximum gap between the bottom of a door and the ground plane (in meters)
+  max_door_floor_gap: 0.3
+  # Minimum number of KeyFrames observing a door plane before it is used
+  min_door_observations: 3
+  # Maximum horizontal distance between a door and the edge of an open passage to associate them (in meters)
+  max_passage_door_distance: 0.5
+  # Percentile used to compute robust extents of doors (rejects outliers instead of using min/max)
+  passage_extent_percentile: 0.02
+  # Maximum KeyFrame to wall distance for checking passing through a passage (in meters)
+  max_kf_passage_distance: 1.5
+  # Dead band around the wall plane; KeyFrames closer than this are not counted on either side (in meters)
+  passage_side_margin: 0.2
+  # Maximum number of KeyFrames between the two sides of a wall crossing
   passage_kf_window: 10
+  # Maximum distance between two consecutive KeyFrames of a crossing (rejects relocalization jumps, in meters)
+  max_passage_kf_step: 1.5
+  # Maximum angle between the motion direction and the wall normal for a crossing (rejects grazing motions, in degrees)
+  max_crossing_angle: 60.0
+  # [Wall opening] Half-width of the region around the crossing point that should be free of wall points (in meters)
+  passage_gap_clearance: 0.25
+  # [Wall opening] Resolution of the horizontal bins used to find the edges of the opening (in meters)
+  passage_gap_resolution: 0.05
+  # [Wall opening] Height range above the ground in which wall points are checked (in meters)
+  passage_gap_min_height: 0.3
+  passage_gap_max_height: 1.8
+  # [Wall opening] A bin is occupied by the wall if it has this ratio of the median bin occupancy
+  passage_gap_occupancy_ratio: 0.2
+  # Maximum width of an open passage, e.g., archways (in meters)
+  max_passage_width: 2.5
+  # Default dimensions of passages with unknown extent (in meters)
+  default_passage_width: 1.0
+  default_passage_height: 2.0
   # Passage centroid distance threshold for associating passages (in meters)
-  passage_centroid_distance_thresh: 1.0
+  passage_centroid_distance_thresh: 0.8
+  # Number of detection rounds supporting a closed door before adding it to the map
+  min_passage_evidences: 3
+  # Number of distinct crossings needed for an open passage whose opening is not bounded on both sides
+  min_passage_crossings: 2
+  # Number of consecutive detection rounds without evidence before a passage candidate is discarded
+  max_passage_failures: 3
 
   # The amount of votes (votes are weighted votes) for a plane to be finally classified with a semantic label
   min_votes: 1.8

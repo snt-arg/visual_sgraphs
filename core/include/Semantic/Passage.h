@@ -24,6 +24,7 @@ namespace ORB_SLAM3
     class Map;
     class Plane;
     class Marker;
+    class KeyFrame;
 
     class Passage
     {
@@ -46,6 +47,13 @@ namespace ORB_SLAM3
         g2o::Plane3D globalEquation;
         ORB_SLAM3::Plane *associateDoor;
         std::vector<ORB_SLAM3::Plane *> associateWalls;
+
+        int numEvidences;                                                    // The number of evidences supporting the passage
+        int numFailures;                                                     // The number of consecutive detection rounds without supporting evidence
+        Eigen::Vector3d verticalAxis;                                        // The upward direction of the passage (normal of the ground plane)
+        ORB_SLAM3::KeyFrame *anchorKFBefore;                                 // [open passages] the keyframe before crossing the passage
+        ORB_SLAM3::KeyFrame *anchorKFAfter;                                  // [open passages] the keyframe after crossing the passage
+        std::set<std::pair<unsigned long int, unsigned long int>> crossings; // [open passages] the keyframe id pairs crossing the passage
 
     public:
         Passage();
@@ -84,12 +92,26 @@ namespace ORB_SLAM3
         void addAssociateWall(ORB_SLAM3::Plane *value);
         std::vector<ORB_SLAM3::Plane *> getAssociateWalls() const;
 
+        int getNumEvidences() const;
+        void addEvidence();
+
+        int getNumFailures() const;
+        void setNumFailures(int value);
+
+        Eigen::Vector3d getVerticalAxis() const;
+        void setVerticalAxis(const Eigen::Vector3d &value);
+
+        bool addCrossing(ORB_SLAM3::KeyFrame *kfBefore, ORB_SLAM3::KeyFrame *kfAfter);
+        int getNumCrossings() const;
+        std::pair<ORB_SLAM3::KeyFrame *, ORB_SLAM3::KeyFrame *> getAnchorKeyFrames() const;
+
         ORB_SLAM3::Map *getMap();
         void setMap(ORB_SLAM3::Map *pMap);
 
     protected:
         ORB_SLAM3::Map *mpMap;
         std::mutex mMutexMap, mMutexType;
+        mutable std::mutex mMutexPos;
     };
 
 }
