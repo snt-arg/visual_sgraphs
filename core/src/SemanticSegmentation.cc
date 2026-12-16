@@ -53,7 +53,6 @@ namespace ORB_SLAM3
             if (thisKFPointCloud == nullptr)
             {
                 std::cout << "SemSeg: skipping KF ID: " << thisKF->mnId << ". Missing pointcloud..." << std::endl;
-                exit(1);
                 continue;
             }
 

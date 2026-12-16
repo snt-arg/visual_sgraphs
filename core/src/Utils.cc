@@ -577,7 +577,7 @@ namespace ORB_SLAM3
 
             // Skip if there are no other planes with the same semantic type
             if (otherPlanes.empty())
-                return;
+                continue;
 
             // Check if the plane is associated with any other plane
             int matchedPlaneId = associatePlanes(otherPlanes,
