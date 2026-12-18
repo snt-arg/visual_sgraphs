@@ -1,0 +1,15 @@
+.git
+.devcontainer
+doc
+evaluation
+build
+install
+log
+core/lib
+core/Thirdparty/*/lib
+**/__pycache__
+docker/*
+!docker/ws2
+docker/ws2/*
+!docker/ws2/scripts
+paper
